@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCheck Pro</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --header-bg: #4a90e2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* CABEÇALHO COM DESENHOS EM CSS */
+        header {
+            height: 200px;
+            background-color: var(--header-bg);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.2) 10px, transparent 11px),
+                linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.1) 45%, rgba(255,255,255,0.1) 55%, transparent 55%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.15) 15px, transparent 16px);
+            background-size: 60px 60px; /* Isso cria o padrão de 'remédios' repetidos */
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            overflow: hidden;
+            border-bottom: 4px solid rgba(0,0,0,0.1);
+        }
+
+        /* Ícone de Engrenagem Superior Direito */
+        .settings-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 26px;
+            cursor: pointer;
+            z-index: 10;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+
+        /* Avatar */
+        .avatar-box {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid white;
+            overflow: hidden;
+            position: relative;
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #imgAvatar {
+            position: absolute;
+            width: 100%;
+            top: 0; left: 0;
+            transition: transform 0.1s;
+        }
+
+        /* Painel de Configurações */
+        #panelConfig {
+            display: none;
+            padding: 20px;
+            background: #f9f9f9;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .config-group {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+
+        .config-group h4 { margin: 0 0 10px 0; color: var(--primary); }
+
+        /* Controles de Ajuste */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-adj {
+            padding: 5px 12px;
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Inputs e Botões */
+        .content { padding: 20px; }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn-save {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .card-task {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            border-left: 6px solid var(--primary);
+        }
+
+        /* Alarme */
+        .alarm-screen {
+            display: none;
+            background: var(--danger);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0; z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="alarmScreen" class="alarm-screen">
+        <h2 id="alarmType">ALERTA</h2>
+        <h1 id="alarmName">NOME</h1>
+        <button onclick="stopAlarm()" style="background:white; color:red">MARCAR COMO CONCLUÍDO</button>
+    </div>
+
+    <header id="headerMain">
+        <div class="settings-btn" onclick="toggleConfig()">⚙️</div>
+        <div class="avatar-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/147/147144.png" id="imgAvatar">
+        </div>
+        <h2 style="color:white; margin-top:10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3)">MediCheck</h2>
+    </header>
+
+    <div id="panelConfig">
+        <h3 style="text-align:center">Personalização</h3>
+
+        <div class="config-group">
+            <h4>👤 Foto do Avatar</h4>
+            <input type="file" accept="image/*" onchange="loadPic(event, 'imgAvatar')">
+            <div class="controls">
+                <button class="btn-adj" onclick="movePic('top', -5)">↑</button>
+                <button class="btn-adj" onclick="movePic('top', 5)">↓</button>
+                <button class="btn-adj" onclick="zoomPic(0.1)">+</button>
+                <button class="btn-adj" onclick="zoomPic(-0.1)">-</button>
+            </div>
+        </div>
+
+        <div class="config-group">
+            <h4>🖼️ Foto do Cabeçalho (Topo)</h4>
+            <input type="file" accept="image/*" onchange="loadHeaderBg(event)">
+            <p style="font-size: 11px; color: #666">Escolha uma foto da galeria para o topo.</p>
+        </div>
+
+        <div class="config-group">
+            <h4>⚙️ Sistema</h4>
+            <label>Som do Alarme:</label>
+            <input type="file" accept="audio/*" onchange="loadSound(event)">
+            <label>Idioma:</label>
+            <select id="langSel" onchange="changeLang()">
+                <option value="pt">Português</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+            </select>
+        </div>
+        <button onclick="toggleConfig()" style="background:#444">Fechar</button>
+    </div>
+
+    <div class="content">
+        <h3>➕ Agendar</h3>
+        <select id="taskType">
+            <option value="Medicamento">💊 Medicamento</option>
+            <option value="Consulta">🏥 Consulta Médica</option>
+        </select>
+        <input type="text" id="taskName" placeholder="Nome do remédio ou médico">
+        <input type="datetime-local" id="taskTime">
+        <button class="btn-save" onclick="saveTask()">Salvar Agendamento</button>
+
+        <h3 style="margin-top:30px">🔔 Próximos</h3>
+        <div id="listTasks"></div>
+
+        <h3 style="margin-top:30px">📖 Histórico</h3>
+        <div id="listHistory"></div>
+    </div>
+</div>
+
+<audio id="audioAlert" loop></audio>
+
+<script>
+    let agenda = [];
+    let zoom = 1;
+    let posTop = 0;
+    let snooze = null;
+
+    // --- PERSONALIZAÇÃO ---
+    function toggleConfig() {
+        const p = document.getElementById('panelConfig');
+        p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function loadPic(e, id) {
+        const file = e.target.files[0];
+        if(file) document.getElementById(id).src = URL.createObjectURL(file);
+    }
+
+    function movePic(axis, val) {
+        posTop += val;
+        document.getElementById('imgAvatar').style.top = posTop + 'px';
+    }
+
+    function zoomPic(val) {
+        zoom += val;
+        document.getElementById('imgAvatar').style.transform = `scale(${zoom})`;
+    }
+
+    function loadHeaderBg(e) {
+        const file = e.target.files[0];
+        if(file) {
+            const url = URL.createObjectURL(file);
+            document.getElementById('headerMain').style.backgroundImage = `url(${url})`;
+            document.getElementById('headerMain').style.backgroundSize = "cover";
+        }
+    }
+
+    function loadSound(e) {
+        document.getElementById('audioAlert').src = URL.createObjectURL(e.target.files[0]);
+    }
+
+    // --- LÓGICA ---
+    function saveTask() {
+        const type = document.getElementById('taskType').value;
+        const name = document.getElementById('taskName').value;
+        const time = document.getElementById('taskTime').value;
+
+        if(!name || !time) return alert("Preencha tudo!");
+
+        agenda.push({ type, name, time, id: Date.now() });
+        render();
+        document.getElementById('taskName').value = "";
+    }
+
+    function render() {
+        const cont = document.getElementById('listTasks');
+        cont.innerHTML = "";
+        agenda.sort((a,b) => new Date(a.time) - new Date(b.time));
+
+        agenda.forEach(t => {
+            const date = new Date(t.time).toLocaleString();
+            const card = document.createElement('div');
+            card.className = 'card-task';
+            card.innerHTML = `
+                <div style="flex-grow:1"><strong>${t.type}: ${t.name}</strong><br><small>${date}</small></div>
+                <button onclick="delTask(${t.id})" style="width:40px; background:none; border:none; color:red; font-size:20px">✕</button>
+            `;
+            cont.appendChild(card);
+        });
+    }
+
+    function delTask(id) {
+        agenda = agenda.filter(t => t.id !== id);
+        render();
+    }
+
+    // --- ALARME ---
+    setInterval(() => {
+        const agora = new Date().toISOString().slice(0, 16);
+        agenda.forEach((t, i) => {
+            if(t.time === agora) {
+                document.getElementById('alarmType').innerText = t.type.toUpperCase();
+                document.getElementById('alarmName').innerText = t.name;
+                document.getElementById('alarmScreen').style.display = 'block';
+                
+                const play = document.getElementById('audioAlert');
+                if(!play.src) play.src = "https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg";
+                play.play();
+
+                if(!snooze) snooze = setInterval(() => play.play(), 300000); // 5 min
+                
+                saveHistory(t);
+                agenda.splice(i, 1);
+                render();
+            }
+        });
+    }, 1000);
+
+    function stopAlarm() {
+        document.getElementById('alarmScreen').style.display = 'none';
+        document.getElementById('audioAlert').pause();
+        clearInterval(snooze);
+        snooze = null;
+    }
+
+    function saveHistory(t) {
+        const h = document.getElementById('listHistory');
+        const item = document.createElement('div');
+        item.style.fontSize = "12px";
+        item.style.color = "#888";
+        item.innerText = `✅ ${t.type} ${t.name} concluído em ${new Date().toLocaleString()}`;
+        h.prepend(item);
+    }
+</script>
+
+</body>
+</html>
